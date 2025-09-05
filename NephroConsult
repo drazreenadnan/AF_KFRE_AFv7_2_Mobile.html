@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AF NephroConsult — KFRE • CKD Staging (Mobile v7.2)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0b1226;color:#e6f1ff;line-height:1.35}
+header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #1d2b4a;background:#0f1a39}
+.logo{width:72px;height:72px;border-radius:12px;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.brand h1{font-size:18px;margin:0}
+.brand .sub{font-size:12px;color:#9fb3c8}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:#0c1a33;border:1px solid #1d2b4a;border-radius:14px;padding:14px}
+label{display:block;margin:6px 0;color:#9fb3c8;font-size:14px}
+input,select,button{width:100%;padding:14px;border-radius:12px;border:1px solid #1d2b4a;background:#0a1533;color:#e6f1ff;font-size:16px}
+input:focus,select:focus,button:focus{outline:3px solid rgba(10,139,220,.25)}
+button.btn{background:#0a8bdc;font-weight:800;cursor:pointer;border:none;color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.meta{font-size:12px;color:#9fb3c8}
+.tile{background:#0a1731;border:1px solid #263158;border-radius:12px;padding:12px}
+.big{font-weight:900;font-size:26px}
+.pill{padding:6px 10px;border-radius:999px;font-weight:800;display:inline-block}
+.ok{background:#1fbf751a;color:#93f2c2}
+.warn{background:#ffb0201a;color:#ffd48a}
+.high{background:#ff7a1f1a;color:#ffc9a6}
+.bad{background:#ff51511a;color:#ffb3b3}
+.bandbar{height:10px;border-radius:99px;background:linear-gradient(90deg,#1fbf75,#ffb020,#ff7a1f,#ff5151);border:1px solid #1d2b4a}
+.foot{font-size:12px;color:#9fb3c8;text-align:center;padding:10px}
+canvas{width:100%;max-width:520px;height:auto;background:#07142a;border-radius:12px;border:1px solid #1d2b4a}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1px dashed #1d2b4a;color:#e6f1ff}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='84' height='84'><rect width='100%' height='100%' fill='white'/><text x='50%' y='55%' text-anchor='middle' font-size='28' font-family='Arial'>AF</text></svg>" alt="AF Logo">
+  </div>
+  <div class="brand">
+    <h1>AF NephroConsult — KFRE & CKD Staging</h1>
+    <div class="sub">Mobile-friendly • CKD-EPI 2021 • KDIGO G×A • KFRE (2y & 5y) • Diet grams/day</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin:0 0 6px">1) Enter patient details</h3>
+      <div class="row2">
+        <div><label>Age (years)</label><input id="age" type="number" min="18" max="120" inputmode="numeric" placeholder="e.g., 60"></div>
+        <div><label>Sex</label><select id="sex"><option value="female">Female</option><option value="male">Male</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label>Weight (kg)</label><input id="wt" type="number" step="0.1" min="20" max="300" inputmode="decimal" placeholder="optional, e.g., 70"></div>
+        <div><label>Creatinine units</label><select id="unit"><option value="mgdl">mg/dL</option><option value="umol">µmol/L</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label>Serum Creatinine</label><input id="scr" type="number" step="0.01" inputmode="decimal" placeholder="e.g., 1.2 or 110"></div>
+        <div><label>Urine ACR (mg/g)</label><input id="acr" type="number" step="0.1" inputmode="decimal" placeholder="e.g., 80"></div>
+      </div>
+      <div class="row2">
+        <div><label>or ACR (mg/mmol)</label><input id="acr_mmol" type="number" step="0.1" inputmode="decimal" placeholder="e.g., 9.0"></div>
+      </div>
+      <div class="cta" style="margin-top:10px">
+        <button class="btn" onclick="calculate()">Calculate</button>
+        <button class="ghost" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px">2) Results</h3>
+      <div class="row2">
+        <div class="tile"><div class="meta">eGFR</div><div class="big" id="egfrOut">—</div></div>
+        <div class="tile"><div class="meta">CKD Stage</div><div class="big" id="stageOut">—</div></div>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <div class="tile"><div class="meta">Albuminuria</div><div class="big" id="acatOut">—</div></div>
+        <div class="tile"><div class="meta">KDIGO Risk</div><div class="big"><span id="kdigoBand" class="pill">—</span></div><div class="bandbar" style="margin-top:8px"></div></div>
+      </div>
+      <h3 style="margin:14px 0 6px">3) Kidney Failure Risk (KFRE)</h3>
+      <div class="row2">
+        <div class="tile"><div class="meta">2-year risk</div><div class="big"><span id="kfre2">—</span>%</div></div>
+        <div class="tile"><div class="meta">5-year risk</div><div class="big"><span id="kfre5">—</span>%</div></div>
+      </div>
+      <div class="tile" style="margin-top:10px"><div class="meta">What this means</div><div id="layman"></div></div>
+      <div class="tile" style="margin-top:10px"><div class="meta">Projected risk (visual)</div><canvas id="riskChart" width="520" height="220"></canvas></div>
+      <div class="tile" style="margin-top:10px"><div class="meta">Action & Diet (AF guidance)</div><div id="dietBox"></div></div>
+    </div>
+  </div>
+</div>
+<div class="foot">AF NephroConsult • © 2025 • Educational use only • Not medical advice</div>
+
+<script>
+function round(v,d=1){return Math.round(v*Math.pow(10,d))/Math.pow(10,d);}
+function egfr(age,sex,scr){const k=(sex==='female')?0.7:0.9; const a=(sex==='female')?-0.241:-0.302; const r=scr/k; return 142*Math.pow(Math.min(r,1),a)*Math.pow(Math.max(r,1),-1.2)*Math.pow(0.9938,age)*(sex==='female'?1.012:1);}
+function stage(e){if(e<15)return'G5';if(e<30)return'G4';if(e<45)return'G3b';if(e<60)return'G3a';if(e<90)return'G2';return'G1';}
+function acat(acr){if(isNaN(acr))return'Unknown';if(acr<30)return'A1';if(acr<=300)return'A2';return'A3';}
+function kdigo(e,acr){const g=stage(e), a=acat(acr); if(a==='Unknown'){if(g==='G1'||g==='G2')return['Low','ok']; if(g==='G3a')return['Moderate','warn']; if(g==='G3b')return['High','high']; return['Very High','bad'];} const map={G1:{A1:'Low',A2:'Moderate',A3:'High'},G2:{A1:'Low',A2:'Moderate',A3:'High'},G3a:{A1:'Moderate',A2:'High',A3:'Very High'},G3b:{A1:'High',A2:'Very High',A3:'Very High'},G4:{A1:'Very High',A2:'Very High',A3:'Very High'},G5:{A1:'Very High',A2:'Very High',A3:'Very High'}}; const lbl=map[g][a]; const cls=(lbl==='Low')?'ok':(lbl==='Moderate')?'warn':(lbl==='High')?'high':'bad'; return [lbl,cls];}
+function kfre(acr,e,age,sex,yrs){if(!isFinite(acr)||acr<=0)return NaN; const male=(sex==='male')?1:0; const lnA=Math.log(acr); const lp=(-0.2201*(age/10-7.036))+(0.2467*(male-0.5642))+(-0.5567*(e/5-7.222))+(0.4510*(lnA-5.137)); const S0=(yrs===2)?0.9832:0.9365; return (1-Math.pow(S0,Math.exp(lp)))*100;}
+function laymanText(p,e){if(!isFinite(p))return "Add urine ACR to see your personalized risk."; let tier=(p<5)?'very small':(p<15)?'small':(p<30)?'moderate':(p<50)?'high':'very high'; let line=`Your risk of kidney failure is ${p.toFixed(1)}% — this is ${tier}.`; if(e>=60) line="Note: KFRE validated only if eGFR < 60. "+line; return line;}
+function dietAdvice(pct,wt){const base="For most non-dialysis CKD, moderate protein helps: 0.6–0.8 g/kg/day."; const grams=(isFinite(wt)&&wt>20)?` That’s about ${Math.round(wt*0.6)}–${Math.round(wt*0.8)} g/day for ~${Math.round(wt)} kg.`:""; let extra=""; if(!isFinite(pct)) extra=" Enter ACR for personalized diet tips."; else if(pct<5) extra=" Balanced meals, sodium control, and regular follow-up."; else if(pct<15) extra=" ~0.8 g/kg/day, plant-forward proteins."; else if(pct<30) extra=" ~0.6–0.8 g/kg/day with dietitian support."; else if(pct<50) extra=" Closer dietitian follow-up; plan ahead for kidney therapy."; else extra=" Urgent planning; discuss dialysis/transplant prep."; return base+grams+extra;}
+function drawBars(r2,r5){const c=document.getElementById('riskChart'); if(!c)return; const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height); ctx.fillStyle='#07142a'; ctx.fillRect(0,0,c.width,c.height); ctx.strokeStyle='#1d2b4a'; ctx.strokeRect(0.5,0.5,c.width-1,c.height-1); const items=[{label:'2-year',value:isFinite(r2)?Math.min(100,r2):0,y:72},{label:'5-year',value:isFinite(r5)?Math.min(100,r5):0,y:152}]; items.forEach(b=>{ctx.fillStyle='#0f1f3a'; ctx.fillRect(16,b.y-12,c.width-32,24); const w=(c.width-32)*(b.value/100); const grad=ctx.createLinearGradient(16,0,16+w,0); grad.addColorStop(0,'#1fbf75'); grad.addColorStop(0.5,'#ffb020'); grad.addColorStop(1,'#ff5151'); ctx.fillStyle=grad; ctx.fillRect(16,b.y-12,w,24); ctx.fillStyle='#e6f1ff'; ctx.font='bold 14px Arial'; ctx.fillText(`${b.label}: ${isFinite(b.value)?b.value.toFixed(1)+'%':'—'}`,16,b.y-20);});}
+function calculate(){let age=parseFloat(document.getElementById('age').value); let sex=document.getElementById('sex').value; let wt=parseFloat(document.getElementById('wt').value); let scr=parseFloat(document.getElementById('scr').value); let unit=document.getElementById('unit').value; let acr=parseFloat(document.getElementById('acr').value); let acrm=parseFloat(document.getElementById('acr_mmol').value); if(unit==='umol') scr=scr/88.4; if(!isNaN(acrm)&&(isNaN(acr)||acr<=0)) acr=acrm*8.84; if(isNaN(age)||isNaN(scr)){alert('Please enter age and creatinine.'); return;} const e=egfr(age,sex,scr); document.getElementById('egfrOut').innerText=isFinite(e)?round(e,1):'—'; document.getElementById('stageOut').innerText=stage(e); const a=acat(acr); document.getElementById('acatOut').innerText=a; const [lbl,cls]=kdigo(e,acr); const pill=document.getElementById('kdigoBand'); pill.innerText=lbl; pill.className='pill '+cls; let r2=NaN,r5=NaN; if(!isNaN(acr)&&acr>0){r2=kfre(acr,e,age,sex,2); r5=kfre(acr,e,age,sex,5);} document.getElementById('kfre2').innerText=isFinite(r2)?round(r2,1):'—'; document.getElementById('kfre5').innerText=isFinite(r5)?round(r5,1):'—'; const pick=isFinite(r5)?r5:r2; document.getElementById('layman').innerText=laymanText(pick,e); document.getElementById('dietBox').innerText=dietAdvice(pick,wt); drawBars(r2,r5);}
+</script>
+</body>
+</html>
